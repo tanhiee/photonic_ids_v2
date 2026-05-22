@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photonic RC-IDS Interactive Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="glow-orb" id="orb-left"></div>
+    <div class="glow-orb" id="orb-right"></div>
+
+    <div class="app-container">
+        <!-- ── HEADER ────────────────────────────────────────────────────────── -->
+        <header class="dashboard-header glass-card">
+            <div class="logo-area">
+                <div class="pulse-ring-glow"></div>
+                <i class="fa-solid fa-microchip-acoustic logo-icon"></i>
+                <div class="brand">
+                    <h1>Photonic RC-IDS</h1>
+                    <p>Intrusion Detection System • Reservoir Computing Visualizer</p>
+                </div>
+            </div>
+            <div class="nav-tabs">
+                <button class="tab-btn active" id="tab-btn-physical">
+                    <i class="fa-solid fa-microchip"></i> Physical Simulator
+                </button>
+                <button class="tab-btn" id="tab-btn-defense">
+                    <i class="fa-solid fa-shield-halved"></i> Defense Playbook
+                </button>
+            </div>
+            <div class="status-panel">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span class="status-text" id="system-status">SYSTEM RESONENT</span>
+                </div>
+                <div class="divider"></div>
+                <div class="metric-mini">
+                    <span class="label">LATENCY</span>
+                    <span class="value cyan-glow" id="mini-latency">94 ps</span>
+                </div>
+                <div class="metric-mini">
+                    <span class="label">ACCURACY</span>
+                    <span class="value green-glow">91.81%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ── MAIN GRID ────────────────────────────────────────────────────── -->
+        <main class="dashboard-grid">
+            
+            <!-- ── LEFT COLUMN: CONTROLS & NETWORKING ──────────────────────── -->
+            <section class="grid-col left-col">
+                <!-- CONTROLLER CARD -->
+                <div class="glass-card controller-card">
+                    <h2 class="card-title"><i class="fa-solid fa-gamepad icon-accent"></i> Attack Scenario Controller</h2>
+                    <p class="card-desc">Select an attack vector to inject real network packets and watch how the optical hardware reacts in real-time.</p>
+                    
+                    <div class="scenario-buttons">
+                        <button class="scenario-btn active benign" id="btn-benign">
+                            <span class="btn-glow-bg"></span>
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <div class="btn-meta">
+                                <span class="title">Benign Traffic</span>
+                                <span class="sub">Standard network behaviors</span>
+                            </div>
+                        </button>
+                        
+                        <button class="scenario-btn ddos" id="btn-ddos">
+                            <span class="btn-glow-bg"></span>
+                            <i class="fa-solid fa-burst"></i>
+                            <div class="btn-meta">
+                                <span class="title">DDoS Flood</span>
+                                <span class="sub">High-rate volumetric attack</span>
+                            </div>
+                        </button>
+                        
+                        <button class="scenario-btn portscan" id="btn-portscan">
+                            <span class="btn-glow-bg"></span>
+                            <i class="fa-solid fa-radar"></i>
+                            <div class="btn-meta">
+                                <span class="title">PortScan Sweep</span>
+                                <span class="sub">Sequential port probing</span>
+                            </div>
+                        </button>
+                        
+                        <button class="scenario-btn zeroday" id="btn-zeroday">
+                            <span class="btn-glow-bg"></span>
+                            <i class="fa-solid fa-biohazard"></i>
+                            <div class="btn-meta">
+                                <span class="title">Zero-Day Infiltration</span>
+                                <span class="sub">Unknown signature DBSCAN isolation</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- REAL-TIME NETWORKING STREAMER -->
+                <div class="glass-card network-card">
+                    <h2 class="card-title"><i class="fa-solid fa-wave-square icon-accent"></i> Live Network Packet Stream</h2>
+                    <div class="network-meta">
+                        <span class="network-stat">Rate: <strong id="stream-rate">4.6 Gb/s</strong></span>
+                        <span class="network-stat">Average Packet: <strong id="stream-size">128 B</strong></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="networkChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── CENTER COLUMN: PHOTONIC CORE ────────────────────────────── -->
+            <section class="grid-col center-col">
+                <!-- Tab 1 View: Physical Ring Simulator -->
+                <div id="view-physical" class="tab-view active">
+                    <div class="glass-card reservoir-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fa-solid fa-circle-nodes icon-accent"></i> 64-Ring Silicon Micro-Ring Resonator Mesh</h2>
+                            <span class="badge" id="core-state-badge">RESONATING</span>
+                        </div>
+                        <p class="card-desc">Simulating TPA, FCD, and Thermo-Optic thermal changes across the recurrent optical neural mesh.</p>
+                        
+                        <div class="canvas-wrapper">
+                            <!-- Canvas for Ring Mesh simulation -->
+                            <canvas id="reservoirCanvas" width="480" height="480"></canvas>
+                        </div>
+
+                        <div class="optical-metrics">
+                            <div class="metric-ring">
+                                <span class="val" id="metric-temp">298.15 K</span>
+                                <span class="lbl">Chip Temp</span>
+                            </div>
+                            <div class="metric-ring">
+                                <span class="val" id="metric-power">2.00 mW</span>
+                                <span class="lbl">Pump Power</span>
+                            </div>
+                            <div class="metric-ring">
+                                <span class="val" id="metric-carriers">1.2e14 cm⁻³</span>
+                                <span class="lbl">Carrier Density</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2 View: Interactive Defense Playbook -->
+                <div id="view-defense" class="tab-view">
+                    <div class="glass-card defense-card">
+                        <div class="card-header-flex">
+                            <h2 class="card-title"><i class="fa-solid fa-shield-halved icon-accent"></i> Interactive Threat Defense Playbook</h2>
+                            <span class="badge" id="defense-state-badge">DEFENSE ACTIVE</span>
+                        </div>
+                        <p class="card-desc">Step-by-step threat propagation and hardware mitigation flow diagram.</p>
+                        
+                        <!-- Animated Pipeline Container -->
+                        <div class="pipeline-container">
+                            <!-- Pipeline Node 1: Ingress -->
+                            <div class="pipeline-node" id="node-ingress">
+                                <div class="node-icon-wrapper"><i class="fa-solid fa-network-wired"></i></div>
+                                <span class="node-title">Cổng Vào</span>
+                                <span class="node-status" id="status-ingress">Benign Stream</span>
+                            </div>
+
+                            <!-- Connector 1 -->
+                            <div class="pipeline-connector">
+                                <div class="connector-line"></div>
+                                <div class="packet-dot animate-packet"></div>
+                            </div>
+
+                            <!-- Pipeline Node 2: Photonic Core -->
+                            <div class="pipeline-node" id="node-reservoir">
+                                <div class="node-icon-wrapper"><i class="fa-solid fa-bolt"></i></div>
+                                <span class="node-title">Lõi Quang Học</span>
+                                <span class="node-status">64-MRR Mesh</span>
+                            </div>
+
+                            <!-- Connector 2 -->
+                            <div class="pipeline-connector">
+                                <div class="connector-line"></div>
+                                <div class="packet-dot animate-packet"></div>
+                            </div>
+
+                            <!-- Pipeline Node 3: AI Classifier -->
+                            <div class="pipeline-node" id="node-classifier">
+                                <div class="node-icon-wrapper"><i class="fa-solid fa-brain"></i></div>
+                                <span class="node-title">Phân Loại AI</span>
+                                <span class="node-status">Ridge CV</span>
+                            </div>
+
+                            <!-- Connector 3 -->
+                            <div class="pipeline-connector">
+                                <div class="connector-line"></div>
+                                <div class="packet-dot animate-packet"></div>
+                            </div>
+
+                            <!-- Pipeline Node 4: Defense Gate -->
+                            <div class="pipeline-node" id="node-defense">
+                                <div class="node-icon-wrapper" id="gate-icon-container"><i class="fa-solid fa-door-open"></i></div>
+                                <span class="node-title">Trạm Phòng Vệ</span>
+                                <span class="node-status" id="status-defense">Cổng Mở</span>
+                            </div>
+
+                            <!-- Connector 4 (Split: Server vs Sandbox) -->
+                            <div class="pipeline-connector split-connector">
+                                <div class="connector-line-up"></div>
+                                <div class="connector-line-down"></div>
+                                <div class="packet-dot animate-packet-up" id="packet-up"></div>
+                                <div class="packet-dot animate-packet-down" id="packet-down"></div>
+                            </div>
+
+                            <!-- Target Destinations -->
+                            <div class="pipeline-destinations">
+                                <!-- Destination A: Real Server -->
+                                <div class="pipeline-node destination-node" id="node-server">
+                                    <div class="node-icon-wrapper"><i class="fa-solid fa-server"></i></div>
+                                    <span class="node-title">Máy Chủ Thật</span>
+                                    <span class="node-status" id="status-server">Thông suốt</span>
+                                </div>
+                                <!-- Destination B: Honeypot / Sandbox Quarantine -->
+                                <div class="pipeline-node destination-node" id="node-quarantine">
+                                    <div class="node-icon-wrapper"><i class="fa-solid fa-vault"></i></div>
+                                    <span class="node-title">Khu Cách Ly</span>
+                                    <span class="node-status" id="status-quarantine">Trống</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explanatory Playbook Card -->
+                        <div class="explanation-card">
+                            <h3 class="expl-title" id="expl-scenario-title">Kịch bản: Bình Thường (Benign)</h3>
+                            <p class="expl-text" id="expl-scenario-text">
+                                Lưu lượng truy cập hoàn toàn bình thường. Xung ánh sáng đi qua lõi xử lý quang học mà không gây kích thích nhiệt (TO) hay carrier (FCD). Hệ thống mở cổng xanh cho phép toàn bộ gói tin đi thẳng tới Máy Chủ Thật với độ trễ 0ms.
+                            </p>
+                            <div class="expl-metrics">
+                                <div class="expl-metric">
+                                    <span class="label">TRẠNG THÁI</span>
+                                    <span class="value green-glow" id="expl-metric-status">AN TOÀN</span>
+                                </div>
+                                <div class="expl-metric">
+                                    <span class="label">HÀNH ĐỘNG</span>
+                                    <span class="value cyan-glow" id="expl-metric-action">CHO QUA</span>
+                                </div>
+                                <div class="expl-metric">
+                                    <span class="label">ĐỘ TRỄ PHÒNG THỦ</span>
+                                    <span class="value" id="expl-metric-delay">0 ns</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- ── RIGHT COLUMN: AI SPACE & ECONOMIC BENCHMARKS ───────────── -->
+            <section class="grid-col right-col">
+                <!-- AI PROJECTION SPACE -->
+                <div class="glass-card scatter-card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line-up icon-accent"></i> 64-D Optical Projection (DBSCAN)</h2>
+                    <p class="card-desc">High-dimensional reservoir state clustering. Outliers are dynamically isolated in real-time.</p>
+                    <div class="chart-container">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- ECONOMIC HARDWARE LEADERBOARD -->
+                <div class="glass-card economic-card">
+                    <h2 class="card-title"><i class="fa-solid fa-bolt icon-accent"></i> Hardware Platform Benchmarks</h2>
+                    <p class="card-desc">Comparing deployment efficiency across standard platforms on national backbone routes.</p>
+                    
+                    <div class="leaderboard">
+                        <!-- GPU row -->
+                        <div class="leader-row">
+                            <div class="platform-meta">
+                                <span class="name">4× H100 GPU Cluster</span>
+                                <span class="spec">140 kW • 3.2 ms</span>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-fill gpu" style="width: 100%;"></div>
+                            </div>
+                            <span class="cost">$25.20M TCO</span>
+                        </div>
+
+                        <!-- FPGA row -->
+                        <div class="leader-row">
+                            <div class="platform-meta">
+                                <span class="name">80-card Versal FPGA</span>
+                                <span class="spec">60 kW • 4.2 µs</span>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-fill fpga" style="width: 40%;"></div>
+                            </div>
+                            <span class="cost">$10.10M TCO</span>
+                        </div>
+
+                        <!-- ASIC row -->
+                        <div class="leader-row">
+                            <div class="platform-meta">
+                                <span class="name">Dedicated ASIC</span>
+                                <span class="spec">29 kW • ∼20 ns</span>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-fill asic" style="width: 24%;"></div>
+                            </div>
+                            <span class="cost">$6.00M TCO</span>
+                        </div>
+
+                        <!-- Photonic IDS row -->
+                        <div class="leader-row active">
+                            <div class="platform-meta">
+                                <span class="name">★ Photonic RC-IDS (Ours)</span>
+                                <span class="spec">7.5 kW • 94 ps</span>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-fill photonic" style="width: 6%;"></div>
+                            </div>
+                            <span class="cost">$1.49M TCO</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ── FOOTER ───────────────────────────────────────────────────────── -->
+        <footer class="dashboard-footer text-center">
+            <p><i class="fa-solid fa-heart red-heart"></i> Taniee w luv </p>
+        </footer>
+    </div>
+
+    <!-- JS code script -->
+    <script src="app.js"></script>
+</body>
+</html>
