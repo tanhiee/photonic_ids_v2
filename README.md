@@ -51,3 +51,5 @@ python scripts/E3_offline_training.py --data path/to/CICIDS2017.csv
 | E9_adversarial.py | Adversarial robustness |
 
 Report all issues to the project maintainer.
+<img width="2827" height="1531" alt="image" src="https://github.com/user-attachments/assets/6dc9b6db-a06b-48fb-94b1-e30bd161dc2b" />
+
