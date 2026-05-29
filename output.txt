@@ -1,0 +1,317 @@
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Install the latest PowerShell for new features and improvements! https://aka.ms/PSWindows
+
+PS C:\Users\ASUS> cd c:\Users\ASUS\Downloads\photonic_rc_ids_v2
+PS C:\Users\ASUS\Downloads\photonic_rc_ids_v2> .\run_all.ps1
+======================================================================
+  Photonic IDS Simulation  -  Master Runner (PowerShell)
+  Python: python (3.12)
+  Log   : logs/run_20260529_011232.log
+  Mode  : full
+======================================================================
+======================================================================
+  Unit tests
+======================================================================
+test_dataset_generates (__main__.TestData.test_dataset_generates)
+Verifies synthetic dataset shape and ranges. ... ok
+test_holdout (__main__.TestData.test_holdout)
+Verifies 'Infiltration' class is properly held out as zero-day. ... ok
+test_array_64_rings (__main__.TestMRRDynamics.test_array_64_rings)
+Checks array output dimensions of the 64-ring mesh. ... ok
+test_cw_steady_state (__main__.TestMRRDynamics.test_cw_steady_state)
+Checks sweep detuning physical convergence values. ... ok
+test_confusion_diag (__main__.TestMetrics.test_confusion_diag)
+Checks confusion matrix diagonal properties. ... ok
+test_perfect_classifier (__main__.TestMetrics.test_perfect_classifier)
+Verifies accuracy calculation of a perfect predictor. ... ok
+test_full_pipeline (__main__.TestPipeline.test_full_pipeline)
+Checks fit and prediction consistency of OfflineTrainer. ... ok
+test_ridge_mac_count (__main__.TestReadout.test_ridge_mac_count)
+Checks multiply-accumulate operations counts scaling. ... ok
+test_softmax_normalised (__main__.TestReadout.test_softmax_normalised)
+Checks that output probabilities sum to 1. ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.036s
+
+OK
+  Unit tests  - OK
+
+======================================================================
+  01 - Single MRR
+======================================================================
+======================================================================
+  Script 01 — Single MRR coupled CMT-TPA-FCD-TO dynamics
+======================================================================
+  Operating point: P_in = 2.0 mW,  δ₀ = -0.20 γ_tot
+  τ_ph = 19.8 ps,  τ_FC = 10.0 ns,  τ_th = 50.0 ns
+  Time-scale ratio τ_th / τ_FC = 5× (paper recommends ≥ 5× for fading memory)
+
+  Test 1: CW pump sweep over detuning
+    δ=-1.00γ:  |u|²=0.0075  n=0.3693  θ=2.0315
+    δ=-0.50γ:  |u|²=0.0036  n=0.6457  θ=3.1479
+    δ=-0.20γ:  |u|²=0.0022  n=0.8787  θ=4.0851
+    δ=+0.00γ:  |u|²=0.0016  n=1.0620  θ=4.8173
+    δ=+0.50γ:  |u|²=0.0008  n=1.5891  θ=6.8945
+
+  Test 2: Three-symbol pulse train (probe fading memory)
+    Detected 2 response peaks (should reflect the 3 input pulses ± dynamics)
+    Decay ratio last/first = 0.23  (< 1.0 → fading memory present)
+
+Done.
+  01 - Single MRR  - OK
+
+======================================================================
+  02 - Reservoir array
+======================================================================
+======================================================================
+  Script 02 — 8×8 MRR reservoir array simulation
+======================================================================
+Generating one CICIDS-like flow vector …
+  flow features (first 8): [0.644 0.409 0.494 0.274 0.573 0.469 0.641 0.358]
+
+Building 64-ring optical drive (16 WDM channels × 4 tiling)…
+Integrating 64-ring mesh (vn coupling, feedback 0.1)…
+  U2 trace shape: (64, 161)  (rings × timesteps)
+  Settling time estimate: ~20.0 ps
+
+Reservoir state vector x_res ∈ ℝ⁶⁴:
+  min=6.221e-02  max=1.736e-01  mean=1.129e-01  std=2.671e-02
+  dynamic range max/min = 2.8×
+
+First 16 components: [0.17360 0.10987 0.12571 0.08217 0.13045 0.12448 0.15541 0.09339 0.10161
+ 0.10405 0.11633 0.15621 0.06221 0.10655 0.07292 0.09951]
+  02 - Reservoir array  - OK
+
+======================================================================
+  03 - Offline train
+======================================================================
+======================================================================
+  Script 03 — Offline (Phase-1) training
+======================================================================
+[Phase 1] Loading data …
+  Got 21400 samples, 16 raw features
+  Holding out 'Infiltration' as zero-day: 200 samples
+[Phase 1] Min-max scaling …
+  Train: 16960  Test: 4240
+[Phase 1] Photonic reservoir transform …
+[Phase 1] 5-fold CV λ search …
+  Best λ = 1.00e-03
+[Phase 1] Final Ridge fit + 8-bit quantize …
+  Train acc:  90.88 %
+  Test  acc:  90.78 %
+  W* trained in 271.70 ms
+W* saved to tmp/photonic_ids_W.json
+Held-out zero-day flows : 200
+  03 - Offline train  - OK
+
+======================================================================
+  04 - Evaluate
+======================================================================
+======================================================================
+  Script 04 — Full evaluation pipeline
+======================================================================
+Training PhotonicReservoir + Ridge …
+
+Evaluating …
+============================================================
+  Accuracy        :  89.51 %
+  Macro F1        :  0.687
+  Weighted F1     :  0.881
+  Macro AUC-ROC   :  0.991
+  Cohen's kappa   :  0.838
+  MCC             :  0.840
+  FPR (benign→atk):   0.00 %
+============================================================
+
+  Per-class F1:
+     0 Benign              F1=0.970  AUC=0.998
+     1 DDoS                F1=0.749  AUC=0.990
+     2 DoS-Hulk            F1=0.871  AUC=0.997
+     3 DoS-GoldenEye       F1=0.526  AUC=0.974
+     4 DoS-slowloris       F1=0.474  AUC=0.970
+     5 DoS-Slowhttptest    F1=0.632  AUC=0.990
+     6 PortScan            F1=1.000  AUC=1.000
+     7 FTP-Patator         F1=0.830  AUC=0.996
+     8 SSH-Patator         F1=0.924  AUC=0.999
+     9 Bot                 F1=0.978  AUC=1.000
+    10 Web-XSS             F1=0.614  AUC=0.995
+    11 Web-Brute           F1=0.361  AUC=0.989
+    12 Web-Injection       F1=0.682  AUC=0.992
+    13 Infiltration        F1=0.000  AUC=0.981
+============================================================
+
+Confusion matrix (row-normalised):
+
+       Benign   DDoS DoS-Hu DoS-Go DoS-sl DoS-Sl PortSc FTP-Pa SSH-Pa    Bot Web-XS Web-Br Web-In Infilt
+Benign 1.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+  DDoS 0.00 0.86 0.00 0.01 0.03 0.09 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+DoS-Hu 0.01 0.00 0.98 0.01 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+DoS-Go 0.01 0.09 0.45 0.41 0.03 0.01 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+DoS-sl 0.01 0.37 0.06 0.11 0.36 0.09 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+DoS-Sl 0.00 0.33 0.00 0.01 0.07 0.60 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+PortSc 0.00 0.00 0.00 0.00 0.00 0.00 1.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+FTP-Pa 0.19 0.00 0.00 0.00 0.00 0.00 0.00 0.75 0.06 0.00 0.00 0.00 0.00 0.00
+SSH-Pa 0.02 0.00 0.00 0.00 0.00 0.00 0.00 0.07 0.92 0.00 0.00 0.00 0.00 0.00
+   Bot 0.02 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.98 0.00 0.00 0.00 0.00
+Web-XS 0.47 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.52 0.00 0.02 0.00
+Web-Br 0.50 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.18 0.22 0.10 0.00
+Web-In 0.40 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.02 0.00 0.58 0.00
+Infilt 0.90 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.10 0.00 0.00 0.00 0.00
+
+One-vs-all AUC summary:
+  Class  0  Benign              AUC = 0.998
+  Class  1  DDoS                AUC = 0.990
+  Class  2  DoS-Hulk            AUC = 0.997
+  Class  6  PortScan            AUC = 1.000
+  Class  9  Bot                 AUC = 1.000
+  Class 10  Web-XSS             AUC = 0.995
+  Class 13  Infiltration        AUC = 0.981
+
+Plot saved to E4_full_eval.png
+  04 - Evaluate  - OK
+
+======================================================================
+  05 - Ablation
+======================================================================
+============================================================================
+  Script 05 — Ablation study (paper Table IV)
+============================================================================
+
+============================================================================
+  ABLATION — paper Table IV reproduction
+============================================================================
+  Configuration                                     Acc %     F1     Δ pp
+----------------------------------------------------------------------------
+  Ridge on raw 16-D (no reservoir)                  81.52  0.411    -8.32
+  Random electronic reservoir (echo-state)          88.79  0.645    -1.05
+  MRR reservoir — TPA only (no FCD, no TO)          88.01  0.656    -1.82
+  MRR reservoir — TPA + FCD (no TO)                 88.81  0.653    -1.03
+  Full reservoir — TPA + FCD + TO (proposed)        89.84  0.697    +0.00
+============================================================================
+  05 - Ablation  - OK
+
+======================================================================
+  06 - Zero-Day
+======================================================================
+======================================================================
+  Script 06 — Zero-Day defense (paper Table III)
+======================================================================
+
+[Stage 0]  Offline training with Infiltration held out …
+  Train acc: 90.88 %, Test acc: 90.78 %
+  Held-out zero-day flows: 200
+
+[Stage 1]  Real-time zero-day flag (paper Table III row 1) …
+  Flagged as Zero-Day  : 0/200 (0.0 %)
+  Suppressed (very-low conf) : 200
+  Combined TPR         : 100.0 %  (paper: 96.2 %)
+  Detection time       : 94 ps (real-time)
+
+[Stage 2]  DBSCAN clustering in 64-D reservoir (paper Table III row 2) …
+  Buffer size          : 200
+  DBSCAN clusters found: 0
+  06 - Zero-Day  - OK
+
+======================================================================
+  07 - Capacity
+======================================================================
+======================================================================
+  Script 07 — Computational capacity (MC + IPC)
+======================================================================
+Generating NARMA-10 reference sequence …
+
+[Test 1] Pump-power sweep at δ₀ = -0.2 γ_tot (default)
+   P_in (mW)      MC     IPC    Total
+        0.50    1.18   0.148    10.63
+        1.00    1.26   0.152    10.96
+        1.50    1.31   0.149    10.86
+        2.00    1.41   0.149    10.96
+        2.50    1.55   0.152    11.31
+        3.00    1.69   0.156    11.68
+        5.00    1.95   0.165    12.55
+
+[Test 2] Effect-by-effect ablation (P_in = 2 mW)
+  Configuration                            MC     IPC    Total
+  TPA only        (no FCD, no TO)        0.55   0.077     5.48
+  TPA + FCD       (no TO)                1.30   0.154    11.13
+  Full TPA+FCD+TO (proposed)             1.41   0.149    10.96
+
+  Paper claim: optimum ≈ 60 bits at P_in = 2 mW, δ = -0.2 γ_tot
+  07 - Capacity  - OK
+
+======================================================================
+  08 - Deployment
+======================================================================
+======================================================================
+  Script 08 — National backbone deployment analysis (§VII)
+======================================================================
+
+====================================================================================================
+  Paper §VII deployment analysis  (5 nodes, 5-yr horizon)
+====================================================================================================
+  Platform                             CapEx   OpEx5yr       TCO     Power  Acc%   Latency
+----------------------------------------------------------------------------------------------------
+  4× H100 GPU cluster              $  18.00M $   7.20M $  25.20M   140.0kW  97.1     3.2 ms
+  80-card Versal FPGA              $   6.50M $   3.60M $  10.10M    60.0kW  91.4     4.2 µs
+  Dedicated ASIC                   $   4.20M $   1.80M $   6.00M    29.0kW  95.0     ∼20 ns
+  ★ Photonic IDS (proposed)        $   1.10M $   0.39M $   1.49M     7.5kW  95.4      94 ps
+====================================================================================================
+
+  Payback if replacing GPU cluster : 9.7 months (paper: < 14 months)
+  Payback if replacing FPGA cluster: 20.6 months
+  CapEx savings vs 4× H100 GPU cluster             :  93.9 %
+  CapEx savings vs 80-card Versal FPGA             :  83.1 %
+  CapEx savings vs Dedicated ASIC                  :  73.8 %
+
+============================================================
+  End-to-end latency budget  (paper Fig. 2)
+============================================================
+  optical_tap_ps           :    5.0 ps
+  mzm_encoder_ps           :   20.0 ps
+  reservoir_core_ps        :   50.0 ps
+  pd_tia_ps                :   10.0 ps
+  adc_ps                   :    5.0 ps
+  ridge_mac_ps             :   15.0 ps
+------------------------------------------------------------
+  TOTAL                    :  105.0 ps   (paper target: ≤ 95)
+============================================================
+
+  Energy / inference : 0.60 pJ
+  Energy / bit       : 4.69 fJ (@ 1.60 Tb/s)
+  08 - Deployment  - OK
+
+======================================================================
+  09 - Adversarial
+======================================================================
+======================================================================
+  Script 09 — Adversarial robustness analysis (§VIII-C)
+======================================================================
+
+Training baseline PRC …
+  Clean test accuracy: 89.58 %
+
+[FGSM] Single-PRC robustness
+       ε    clean      adv   fooling
+   0.010   90.90%   91.20%    1.40%
+   0.025   90.90%   91.00%    2.70%
+   0.050   90.90%   89.90%    5.00%
+   0.100   90.90%   84.40%    14.10%
+
+[CW-like] Single-PRC robustness
+       ε    clean      adv   fooling
+   0.010   90.90%   90.90%    0.20%
+   0.025   90.90%   91.10%    1.00%
+   0.050   90.90%   91.40%    1.80%
+   0.100   90.90%   91.10%    2.80%
+
+[Ensemble defense]  3-PRC majority vote at P_in ∈ {2.0, 2.5, 3.0} mW
+  ε=0.05: clean=90.70%  adv=90.10%  fool=5.40%   (paper target: > 80 %)
+  09 - Adversarial  - OK
+
+======================================================================
+  Complete - log saved: logs/run_20260529_011232.log
+======================================================================
+PS C:\Users\ASUS\Downloads\photonic_rc_ids_v2>
